@@ -11,11 +11,12 @@ import { v_flex, h_flex, InputState, Input, TextareaState, Textarea } from "gpui
 import {
   nextCommand, theme, appHome, home, readTextFile, writeTextFile, watchFolder, run, notify, hc, exec,
   agents, spaces, terminals, props, checking, setBadge, playSound, shared, setShared, focused, openOverlay,
-  layout, window, closeOverlay,
+  layout, layoutOptions, window, closeOverlay,
 } from "herdr";
 import { makeStore, spriteKey, framesOf, EGG, SPRITE_DIR } from "./pets/store.js";
 import { petImage, poseOf } from "./pets/sprite-view.js";
 import { rarity } from "./pets/sprites.js";
+import { usePetStyle } from "./pets/roll.js";
 import { shipKey, shipSvg, wavesSvg } from "./ship.js";
 import { COLUMNS, petFor, agentPet, slug, groomPrompt, launchPrompt } from "./tasks.js";
 
@@ -811,6 +812,7 @@ export default class Menagerie extends View {
   // ---- views ----------------------------------------------------------------------------------
 
   render(cx) {
+    usePetStyle(layoutOptions().pets); // Settings > Look: Pet style
     if (this.view === "egg") return this.eggCard();
     return this.view === "dock" ? this.dock() : this.view === "sidebar" ? this.sidebar() : this.view === "panel" ? this.panel() : this.board();
   }

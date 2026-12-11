@@ -1,11 +1,16 @@
 // Rolling pets and keeping one per live agent. Pure: randomness comes in as rnd().
 import { SPECIES, RARITIES, HATS, EYES, STATS } from "./sprites.js";
+import { GROTS } from "./grots.js";
 
 const NAMES = ["Biscuit", "Pixel", "Tofu", "Mochi", "Pepper", "Nugget", "Bolt", "Comet", "Rusty", "Sage", "Pumpkin", "Blueberry",
   "Meatball", "Button", "Storm", "Noodle", "Pistachio", "Caramel", "Sprocket", "Sparky", "Rosemary", "Gnocchi", "Ember", "Brass"];
 const HAT_IDS = Object.keys(HATS);
 const EYE_IDS = Object.keys(EYES);
 const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
+
+// The species pets are drawn from: Grots for the "grots" style (Menagerie: Grots), else the classic pets.
+let POOL = SPECIES;
+export function usePetStyle(style) { POOL = style === "grots" ? GROTS : SPECIES; }
 
 // Each pet is a shiny with this chance, whatever its rarity.
 export const SHINY_ODDS = 0.02;
@@ -19,7 +24,7 @@ function pickRarity(rnd) {
 // The species is a fair draw of the 18, repeats included: a full collection takes luck, about
 // 62 agents on average, not just 18 agents open at once.
 export function rollPet(rnd) {
-  const species = pick(SPECIES, rnd).id;
+  const species = pick(POOL, rnd).id;
   const rar = pickRarity(rnd);
   const floor = rar.floor;
   const peak = Math.floor(rnd() * STATS.length);
@@ -41,7 +46,7 @@ export function rollPet(rnd) {
 
 export function validPet(p) {
   return !!p && typeof p === "object"
-    && SPECIES.some((s) => s.id === p.species)
+    && [...SPECIES, ...GROTS].some((s) => s.id === p.species)
     && RARITIES.some((r) => r.id === p.rarity)
     && EYE_IDS.includes(p.eyes)
     && (p.hat === null || HAT_IDS.includes(p.hat))

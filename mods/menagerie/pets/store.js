@@ -6,7 +6,7 @@ import { toRuns } from "./runs.js";
 
 export const SPRITE_DIR = "data/menagerie/sprites";
 // Bump when the art changes, so old files aren't shown for new looks.
-const ART_VERSION = 9;
+const ART_VERSION = 15;
 
 // width/height: GPUI rasterizes an SVG at its declared size, so 24 would blur the 136 px card pet.
 export function toSvg(grid, dy) {

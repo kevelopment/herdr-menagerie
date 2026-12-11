@@ -1,6 +1,8 @@
 {
   "id": "root",
   "type": "row",
+  "options": { "pets": { "kind": "choice", "label": "Pet style", "description": "How Menagerie draws its pets.", "default": "classic",
+    "choices": [ { "value": "classic", "label": "Classic pets" }, { "value": "grots", "label": "Grots" } ] } },
   "children": [
     {
       "id": "sidebar",

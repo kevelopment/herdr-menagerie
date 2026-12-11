@@ -11,6 +11,9 @@ The fleet sidebar: each agent sails its own ship, with its subagents on deck and
 
 ![⌘K search over agents and spaces](docs/search.png)
 
+Settings > Look > Pet style swaps the pets for Grot variants (captain, pirate, disco, viking…)
+in the Menagerie layouts. Grot is Grafana Labs' mascot; these are unofficial fan art.
+
 Restore on a machine with Herdr installed:
 
     git clone <repo> /tmp/herdr-menagerie && rsync -a /tmp/herdr-menagerie/ ~/.config/herdr-app/

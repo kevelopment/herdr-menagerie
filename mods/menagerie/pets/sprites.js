@@ -1,6 +1,8 @@
 // Pet sprites: species drawn as simple shapes on a 24×24 grid, outlined and shaded automatically,
 // then dressed with eyes, a hat, rarity marks and a pose. Pure: no DOM, no Herdr, no files.
 
+import { GROTS } from "./grots.js";
+
 // ["e",cx,cy,rx,ry,key] ellipse · ["r",x,y,w,h,key] rect · ["p",[[x,y]...],key] polygon · key null erases.
 // hatX: the column a hat sits on. eyes: centres of the 3×3 eye cells.
 export const SPECIES = [
@@ -74,7 +76,7 @@ export const RARITIES = [
     card: { bg: "#2a1d07", deep: "#160f03", hero: "#3d2a08", light: "#8a6214", web: "#3a2a0c", grid: "#5c441a", ink: "#fff4dc", label: "#d9c29a", hi: "#ffe27a" } },
 ];
 const RAR = Object.fromEntries(RARITIES.map((r) => [r.id, r]));
-const SP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
+const SP = Object.fromEntries([...SPECIES, ...GROTS].map((s) => [s.id, s]));
 
 const HAT_COL = { y: "#ffcf33", r: "#e63946", k: "#1b1d2a", b: "#3d7be0", p: "#8a4fd8", w: "#ffffff", c: "#2fb3a0", a: "#f08a24" };
 export const HATS = {
@@ -135,6 +137,11 @@ function raster(sp) {
   if (RASTER[sp.id]) return RASTER[sp.id];
   const g = Array.from({ length: 24 }, () => Array(24).fill(null));
   for (const s of sp.shapes) {
+    // ["px", x, y, rows]: hand-placed pixels, one key a character ("." leaves the cell, "_" clears it).
+    if (s[0] === "px") {
+      s[3].forEach((row, j) => [...row].forEach((ch, i) => { const x = s[1] + i, y = s[2] + j; if (ch !== "." && x >= 0 && x < 24 && y >= 0 && y < 24) g[y][x] = ch === "_" ? null : ch; }));
+      continue;
+    }
     const key = s[s.length - 1];
     for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) {
       const px = x + .5, py = y + .5;
@@ -213,11 +220,21 @@ export function compose(pet, pose, frame) {
     } else if (N4.some(([dx, dy]) => filled(x + dx, y + dy))) out[y][x] = "O";
   }
 
-  const pattern = pose === "idle" ? SLEEP : pose === "done" ? HAPPY : (EYES[pet.eyes] ?? EYES.dot).pattern;
-  const eyeCol = { k: sp.eyeColor ?? INK, w: "#ffffff", y: "#ffcf33" };
-  for (const [ex, ey] of sp.eyes) pattern.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") set(ex - 1 + i, ey - 1 + j, eyeCol[ch]); }));
+  if (sp.screens) {
+    // A screen instead of eyes (Grots): one picture per eye style, lit only on the screen's own cells
+    // so a patch or mask drawn over it stays; a working one scrolls a pixel each frame.
+    const [sx, sy] = sp.screenAt;
+    let rows = pose === "idle" ? sp.screens.sleep : pose === "done" ? sp.screens.happy : pose === "blocked" ? sp.screens.alarm : (sp.screens[pet.eyes] ?? sp.screens.dot);
+    if (pose === "work" && frame === 1) rows = rows.map((r) => r.slice(1) + r[0]);
+    const col = { g: sp.eyeColor ?? "#ffffff", w: "#ffffff", x: "#ff6b6b" };
+    rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== "." && g[sy + j]?.[sx + i] === "n") set(sx + i, sy + j, col[ch]); }));
+  } else {
+    const pattern = pose === "idle" ? SLEEP : pose === "done" ? HAPPY : (EYES[pet.eyes] ?? EYES.dot).pattern;
+    const eyeCol = { k: sp.eyeColor ?? INK, w: "#ffffff", y: "#ffcf33" };
+    for (const [ex, ey] of sp.eyes) pattern.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") set(ex - 1 + i, ey - 1 + j, eyeCol[ch]); }));
+  }
 
-  if (pet.hat && HATS[pet.hat]) {
+  if (pet.hat && HATS[pet.hat] && !sp.hatless) {
     const h = HATS[pet.hat], y0 = top - h.rows.length, cells = [];
     h.rows.forEach((row, j) => [...row].forEach((ch, i) => {
       const x = sp.hatX - 2 + i, y = y0 + j;
