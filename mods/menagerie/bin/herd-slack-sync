@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Slack → Menagerie: every message I reacted :herdr: (or :herd:) to (last 14 days) becomes an egg in the nest.
+# Read-only on Slack. Run by the Menagerie mod every 15 minutes and by its "Sync Slack" button.
+set -euo pipefail
+STATE="${XDG_DATA_HOME:-$HOME/.local/share}/menagerie"
+LOCK="$STATE/slack-sync.lock"
+mkdir -p "$STATE"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  # Another sync is running; take over a lock older than 15 minutes.
+  [[ -n "$(find "$LOCK" -maxdepth 0 -mmin +15 2>/dev/null)" ]] || exit 0
+fi
+trap 'rmdir "$LOCK" 2>/dev/null || true' EXIT
+
+SINCE="$(date -v-14d +%Y-%m-%d 2>/dev/null || date -d '14 days ago' +%Y-%m-%d)"
+PROMPT=$(cat <<EOF
+Sync Slack into the Menagerie task board. Do not post, react or change anything in Slack.
+1. Call slack_search_public_and_private twice, with filters "hasmy::herdr: after:${SINCE}" and "hasmy::herd: after:${SINCE}", keywords [], natural_language_query "", sort "timestamp", limit 20, include_bots true. Page with the cursor if there are more. Merge the results.
+2. For each message: take its permalink. Run \`herd has-url "<permalink>"\`; exit code 0 means it is (or was) on the board: skip it. (herd add refuses duplicates too.)
+3. For a new one, if it is part of a thread, read the thread with slack_read_thread for context. Then run:
+   herd add "<a short imperative task title, max 80 chars>" --source slack --url "<permalink>" --body "<who said it, in which channel, then the message text and the relevant thread context, trimmed to ~1500 chars>"
+   Quote the arguments safely for bash. It lands in the Inbox lane; do nothing else with it.
+4. Finally print one line: "synced N new".
+EOF
+)
+claude -p --model haiku \
+  --allowedTools "mcp__plugin_slack_slack__slack_search_public_and_private,mcp__plugin_slack_slack__slack_read_thread,mcp__claude_ai_Slack__slack_search_public_and_private,mcp__claude_ai_Slack__slack_read_thread,Bash(herd add:*),Bash(herd has-url:*)" \
+  -- "$PROMPT"
+date -u +%Y-%m-%dT%H:%M:%SZ >"$STATE/slack-sync.last"

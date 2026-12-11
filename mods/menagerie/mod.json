@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "palette": [
+    { "title": "Menagerie: open board", "command": "layout.switch", "args": { "name": "menagerie" }, "words": "kanban tasks pets ships herd" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "root",
+  "type": "row",
+  "theme": { "light": "catppuccin-latte", "dark": "catppuccin-mocha" },
+  "preview": "layouts/menagerie.svg",
+  "divider": { "width": 1, "color": "border" },
+  "children": [
+    { "id": "sidebar", "type": "column", "size": { "px": 240 }, "min": 40, "max": 400,
+      "divider": { "width": 1, "color": "border" },
+      "children": [
+        { "id": "spaces", "type": "block", "content": { "mod": "spaces" } },
+        { "id": "agents", "type": "block", "content": { "mod": "agents" } }
+      ] },
+    { "id": "board", "type": "block", "content": { "mod": "menagerie", "props": { "view": "board" } } }
+  ]
+}

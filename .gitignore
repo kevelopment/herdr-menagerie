@@ -1,0 +1,30 @@
+# Allowlist: ignore everything, then opt in to personal config only.
+# Herdr regenerates AGENTS.md, *.d.ts, icons and shipped mods/layouts; data/, telemetry/, state and
+# the socket are machine-local. Never add telemetry/id, shared.json or view.json.
+*
+!.gitignore
+!README.md
+!LICENSE
+!keys.json
+!settings.json
+!themes/
+!themes/catppuccin-*.json
+!layouts/
+!layouts/menagerie.json
+!layouts/menagerie-main.json
+!layouts/menagerie.svg
+!mods/
+!mods/menagerie/
+!mods/menagerie/**
+!mods/menagerie-search/
+!mods/menagerie-search/**
+!mods/menagerie-rename/
+!mods/menagerie-rename/**
+mods/menagerie/PLAN.md
+mods/menagerie/jsconfig.json
+mods/menagerie/**/*.d.ts
+mods/menagerie/**/jsconfig.json
+mods/**/*.d.ts
+mods/**/jsconfig.json
+mods/**/node_modules/
+mods/**/__pycache__/

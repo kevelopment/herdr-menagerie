@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# herd: the Menagerie task store, an Obsidian Kanban board (~/2ndbrain/board.md). See herd.py.
+exec python3 -I "$(dirname "$(realpath "$0")")/herd.py" "$@"

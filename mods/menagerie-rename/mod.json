@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Rename",
+  "focusable": true,
+  "overlay": { "kind": "dialog", "width": 380, "height": 140 }
+}

@@ -1,0 +1,6 @@
+{
+  "place": "none",
+  "title": "Search",
+  "focusable": true,
+  "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 560, "height": 0.6 }
+}
