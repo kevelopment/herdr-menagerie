@@ -1043,10 +1043,12 @@ export default class Menagerie extends View {
         .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); this.startRename(key, c.pet.name, cx); })
         .on_mouse_down("left", (e, cx) => { if (e.click_count === 2) this.startRename(key, c.pet.name, cx); })
         .child(div().relative().flex_none().child(captain
-          // A captain: its pet on the deck of its own ship (its crew are listed under it).
-          ? div().relative().w(40).h(30).flex_none()
-            .child(div().absolute().left(0).bottom(0).child(this.ship(c.address, th[c.status] ?? th.idle, 40)))
-            .child(div().absolute().left(6).top(0).child(this.sprite(c.pet, harbor ? "done" : poseOf(c.status), 18)))
+          // A captain: its pet at the helm of its own ship, the crew on deck beside it (up to three;
+          // all of them are listed under it).
+          ? div().relative().w(56).h(32).flex_none()
+            .child(div().absolute().left(0).bottom(0).child(this.ship(c.address, th[c.status] ?? th.idle, 56)))
+            .child(div().absolute().left(4).top(6).child(this.sprite(c.pet, harbor ? "done" : poseOf(c.status), 18)))
+            .children(this.onDeck(x.kids).map((k, i) => div().absolute().left(23 + i * 10).top(11).child(this.sprite(k.pet, poseOf(k.status), 13))))
           : this.sprite(c.pet, harbor ? "done" : poseOf(c.status), 26))
           // Unread: a speech bubble on the pet: ? it needs your input, ! it finished while you weren't looking.
           .when(unread, (el) => el.child(this.bubble(c.status, `bubble-${c.address}`).absolute().top(-5).right(-7))))
@@ -1120,6 +1122,9 @@ export default class Menagerie extends View {
         .children(rows))
       ;
   }
+
+  // The crew shown aboard a captain's ship: busy ones first, three at most.
+  onDeck(kids) { return [...kids].sort((a, b) => (b.status === "working") - (a.status === "working")).slice(0, 3); }
 
   // Collapsed sidebar: the button to open it again, then each pet's face with its unread bubble.
   rail(pets, unread) {

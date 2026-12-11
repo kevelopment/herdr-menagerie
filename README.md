@@ -3,6 +3,14 @@
 Personal Herdr app config: the Menagerie mods (board, fleet sidebar, ⌘K search, F2 rename), the
 `menagerie-main` and `menagerie` layouts, Catppuccin themes, keys. Everything else is Herdr's shipped mods.
 
+The fleet sidebar: each agent sails its own ship, with its subagents on deck and listed below.
+
+![Fleet sidebar with a captain and its crew](docs/fleet.png)
+
+![The board: eggs hatch, sail and dock](docs/board.png)
+
+![⌘K search over agents and spaces](docs/search.png)
+
 Restore on a machine with Herdr installed:
 
     git clone <repo> /tmp/herdr-menagerie && rsync -a /tmp/herdr-menagerie/ ~/.config/herdr-app/

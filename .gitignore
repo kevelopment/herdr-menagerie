@@ -5,6 +5,8 @@
 !.gitignore
 !README.md
 !LICENSE
+!docs/
+!docs/*.png
 !keys.json
 !settings.json
 !themes/
